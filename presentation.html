@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智慧交通大数据分析系统 · 答辩演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1725;color:#edf5ff;font-family:system-ui,"Microsoft YaHei",sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;gap:12px}
+header{border-bottom:1px solid #293b50}header strong{letter-spacing:.08em}a{color:#66ddc3}button,a{font:inherit}
+button{background:#203247;color:#e7f3ff;border:1px solid #36506b;border-radius:9px;padding:9px 16px;cursor:pointer}
+button:hover{background:#30475f}.stage{max-width:1250px;margin:auto;padding:4vh 4vw 1vh}
+.slide{display:none;min-height:60vh;padding:clamp(22px,4vw,55px);border:1px solid #30445d;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#234b58 0%,#17283b 45%,#142135 100%)}
+.slide.active{display:block}.kicker{color:#65ddc1;font-size:12px;letter-spacing:.18em;font-weight:700}
+h1{font-size:clamp(34px,5vw,68px);line-height:1.15;margin:24px 0}h2{font-size:clamp(28px,3.7vw,48px);margin:16px 0 22px}
+p,li{font-size:clamp(15px,1.5vw,21px);line-height:1.65;color:#bbcadb}p{margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin:22px 0}
+.card{border:1px solid #36506a;background:#1b2d41;border-radius:15px;padding:19px}
+.card b{display:block;font-size:clamp(20px,2.5vw,32px);color:#73e1c8;margin-bottom:7px}
+.card small{font-size:15px;color:#bfcede;line-height:1.5}.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:24px 0}
+.flow .card{flex:1;min-width:135px}.arrow{align-self:center;color:#65ddc1;font-size:24px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.list div{background:#1b2d41;padding:12px 16px;border-radius:10px;color:#c5d6e9}
+.note{display:none;color:#adc0d6;background:#142237;border-radius:10px;padding:15px 20px;margin:14px 0;line-height:1.7}
+.note.show{display:block}.progress{height:4px;background:#26394d}.progress i{display:block;height:100%;background:#59d7ba;transition:width .2s}
+footer{max-width:1250px;margin:auto}.controls{display:flex;gap:8px}.muted{color:#92a9c2;font-size:13px}
+@media(max-width:600px){header,footer{padding:12px}.stage{padding:12px}.arrow{display:none}.slide{min-height:65vh}.controls button{padding:8px}}
+</style>
+</head>
+<body>
+<header><strong>智慧交通 · 项目答辩</strong><a id="live" href="./index.html">进入数据看板 →</a></header>
+<div class="progress"><i id="progress"></i></div>
+<main class="stage">
+<section class="slide active">
+<div class="kicker">SMART TRAFFIC / PROJECT DEFENSE</div>
+<h1>智慧交通大数据<br>分析系统实践项目</h1>
+<p>面向湖南网约车订单的清洗、统计与可视化展示。</p>
+<div class="grid"><div class="card"><b>21 关</b><small>五个实践模块</small></div><div class="card"><b>5 种视图</b><small>理由、地区、地图、时段、分钟</small></div><div class="card"><b>2019-03-07</b><small>订单分析日期</small></div></div>
+<div class="note">开场介绍项目名称和目标。本地展示使用确定性合成数据，平台实际数据结果以平台评测为准。</div>
+</section>
+<section class="slide">
+<div class="kicker">01 / ARCHITECTURE</div><h2>从订单数据到交互图表</h2>
+<div class="flow">
+<div class="card"><b>数据输入</b><small>成功订单、撤销订单、行政区编码</small></div><span class="arrow">→</span>
+<div class="card"><b>数据清洗</b><small>MapReduce / Spark<br>去重、过滤、转换</small></div><span class="arrow">→</span>
+<div class="card"><b>数据分析</b><small>Hive SQL / Spark<br>聚合与排行</small></div><span class="arrow">→</span>
+<div class="card"><b>展示服务</b><small>MySQL / Flask / ECharts</small></div>
+</div>
+<p>平台分布式实现保存在 pipeline，本地参考流程负责离线演示。</p>
+<div class="note">说明数据如何经过字段校验、地区映射、聚合统计，再通过 JSON 接口进入图表。Hive 结果可经 Sqoop 导出至 MySQL。</div>
+</section>
+<section class="slide">
+<div class="kicker">02 / CLEANING</div><h2>订单数据清洗</h2>
+<div class="grid"><div class="card"><b>完整性</b><small>过滤缺失字段，成功订单先去除三个无关字段。</small></div><div class="card"><b>去重</b><small>按 orderid 保留首条记录。</small></div><div class="card"><b>标准化</b><small>日期格式化，经纬度补小数点，null 转未知。</small></div><div class="card"><b>地区映射</b><small>关联 t_address，缺失名称记为未知。</small></div></div>
+<p>本地合成样本清洗后保留撤销订单 3,317 条、成功订单 13,263 条。</p>
+<div class="note">展示原始数据和清洗文件的字段差异。两类输出分别使用竖线和制表符。</div>
+</section>
+<section class="slide">
+<div class="kicker">03 / ANALYTICS</div><h2>五类统计问题</h2>
+<div class="list"><div>撤销理由 · 排除未知，取前10</div><div>行政区 · 成功订单前10</div><div>线路 · 成功订单前5</div><div>城市 · 成功与撤销合计</div><div>时间 · 分钟与市级小时</div></div>
+<p>使用分组、计数、排序和窗口函数处理排行及坐标代表值。</p>
+<div class="note">解释 city 按湖南省市州名称归并，时间以 ordertime 为依据。线路坐标选取同名线路中出现最多的一组。</div>
+</section>
+<section class="slide">
+<div class="kicker">04 / STORAGE</div><h2>结果存储与接口</h2>
+<div class="flow"><div class="card"><b>Hive</b><small>分布式表与 SQL 聚合</small></div><span class="arrow">→</span><div class="card"><b>Sqoop</b><small>结果表导出</small></div><span class="arrow">→</span><div class="card"><b>MySQL</b><small>面向展示的统计表</small></div><span class="arrow">→</span><div class="card"><b>Flask</b><small>查询并返回 JSON</small></div></div>
+<p>本地演示服务可直接读取合成数据统计结果，无需数据库登录。</p>
+<div class="note">强调平台版本使用 Hadoop、Spark、Hive、Sqoop。离线演示通过本地参考程序计算，真实 MySQL 接入需本机账号。</div>
+</section>
+<section class="slide">
+<div class="kicker">05 / LIVE DEMO</div><h2>交互看板演示</h2>
+<div class="grid"><div class="card"><b>饼图</b><small>撤销理由占比</small></div><div class="card"><b>柱状图</b><small>成功订单地区排行</small></div><div class="card"><b>热力图</b><small>湖南市州订单分布</small></div><div class="card"><b>折线 / 直方图</b><small>城市小时与全省分钟趋势</small></div></div>
+<p><a id="demo-link" href="./index.html">打开实时看板 →</a></p>
+<div class="note">点击看板，依次展示悬停提示、地图缩放、城市图例和分钟图缩放。返回此页继续答辩。</div>
+</section>
+<section class="slide">
+<div class="kicker">06 / MODULES</div><h2>21 关实践覆盖</h2>
+<div class="list"><div>01–02 · MapReduce 清洗</div><div>03–04 · Spark 清洗</div><div>05–11 · Hive 储存与分析</div><div>12–16 · Spark 数据分析</div><div>17–21 · Flask + ECharts</div></div>
+<p>各模块源代码与运行说明均保存在项目目录。</p>
+<div class="note">按模块说明关卡覆盖范围。平台源代码需在对应 Hadoop、Spark、Hive 环境运行。</div>
+</section>
+<section class="slide">
+<div class="kicker">07 / SUMMARY</div><h2>项目总结</h2>
+<div class="grid"><div class="card"><b>数据质量</b><small>统一字段、日期和行政区名称。</small></div><div class="card"><b>分析能力</b><small>支持地区、线路、时段和原因统计。</small></div><div class="card"><b>展示能力</b><small>通过交互图表呈现统计结果。</small></div></div>
+<h2>谢谢，欢迎提问</h2>
+<div class="note">可讨论数据倾斜、重复订单、区域名称匹配与数据库连接。后续可引入增量处理和更丰富的时间维度。</div>
+</section>
+</main>
+<footer><span class="muted" id="page"></span><div class="controls"><button id="notes">讲稿提示</button><button id="prev">上一页</button><button id="next">下一页</button></div></footer>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let current=0,showNotes=false;
+function render(){
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.querySelector('.note').classList.toggle('show',showNotes);});
+  document.getElementById('page').textContent=(current+1)+' / '+slides.length+' · 方向键翻页';
+  document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';
+}
+function move(n){current=Math.max(0,Math.min(slides.length-1,current+n));render();}
+document.getElementById('prev').onclick=()=>move(-1);
+document.getElementById('next').onclick=()=>move(1);
+document.getElementById('notes').onclick=()=>{showNotes=!showNotes;render();};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);});
+
+render();
+</script>
+</body>
+</html>
